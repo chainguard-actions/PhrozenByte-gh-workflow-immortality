@@ -1,5 +1,6 @@
 name: GitHub Workflow Immortality
 description: Keeps cronjob based triggers of GitHub workflows alive.
+
 inputs:
   secret:
     description: Personal access token of the executing GitHub user
@@ -40,6 +41,7 @@ inputs:
     description: Prints a list of issued GitHub API requests
     required: false
     default: false
+
 runs:
   using: composite
   steps:
@@ -73,7 +75,8 @@ runs:
         REPOS: ${{ inputs.repos }}
         NO_REPO_NAMES: ${{ inputs.no_repo_names }}
         VERBOSE: ${{ inputs.verbose }}
-      run: ${GITHUB_ACTION_PATH}/gh-workflow-immortality.sh
+      run: '"${GITHUB_ACTION_PATH}/gh-workflow-immortality.sh"'
+
 branding:
   icon: activity
   color: gray-dark
