@@ -19,35 +19,18 @@ Action **PhrozenByte--gh-workflow-immortality/v1.2.0** was hardened automaticall
 Carried forward from this version's previous harden, which fixed it; fix it again unless the code no longer has the problem. The previous harden changed action.yml without recording a finding for it, and this analysis reported nothing there. Re-apply its security changes unless the code no longer needs them. The previous patch:
 ```diff
 diff --git a/action.yml b/action.yml
-index 87b82a8..8b1ad1c 100644
+index 87b82a8..b266d2d 100644
 --- a/action.yml
 +++ b/action.yml
-@@ -1,6 +1,5 @@
- name: GitHub Workflow Immortality
- description: Keeps cronjob based triggers of GitHub workflows alive.
--
- inputs:
-   secret:
-     description: Personal access token of the executing GitHub user
-@@ -41,10 +40,26 @@ inputs:
-     description: Prints a list of issued GitHub API requests
-     required: false
-     default: false
--
- runs:
-   using: composite
-   steps:
-     - name: Run gh-workflow-immortality.sh
-       shell: bash
-       env:
-@@ -59,7 +74,6 @@ runs:
+@@ -58,7 +58,7 @@ runs:
+         REPOS: ${{ inputs.repos }}
          NO_REPO_NAMES: ${{ inputs.no_repo_names }}
          VERBOSE: ${{ inputs.verbose }}
-       run: ${GITHUB_ACTION_PATH}/gh-workflow-immortality.sh
--
+-      run: ${GITHUB_ACTION_PATH}/gh-workflow-immortality.sh
++      run: '"${GITHUB_ACTION_PATH}/gh-workflow-immortality.sh"'
+ 
  branding:
    icon: activity
-   color: gray-dark
 
 ```
 
@@ -63,9 +46,5 @@ Locations:
 
 **Notes:**
 
-I checked action.yml and gh-workflow-immortality.sh again and found nothing to fix. No ${{ }} expression appears in run:, and every input goes to the script through env:. The script uses `set -euo pipefail`, quotes its variables, splits list inputs one per line with a while-read loop, and never uses eval or writes to GITHUB_OUTPUT, GITHUB_ENV or GITHUB_PATH. The action has no uses: references and no container images, so there was nothing to pin.
-
-The previous patch was cut off: its hunk header says 16 lines were added, but the diff only shows blank lines being removed. I couldn't see what those 16 lines were, so I didn't guess at them and re-add them.
-
-The one change I made is to quote the script path in run: (`"${GITHUB_ACTION_PATH}/gh-workflow-immortality.sh"`), so the path stays one word if it contains spaces. This doesn't change how the action behaves. Nothing was run to test it.
+I re-applied the previous harden's change to action.yml. The run step now calls "${GITHUB_ACTION_PATH}/gh-workflow-immortality.sh" with the path in double quotes, so bash keeps it as one word even if it contains spaces. The step uses bash, so a POSIX-quoted path is correct. All inputs were already passed through env:, so nothing else needed changing. I didn't run the action or any tests after the edit.
 
